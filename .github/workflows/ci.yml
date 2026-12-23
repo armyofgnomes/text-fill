@@ -1,0 +1,37 @@
+name: CI
+
+# Security: this is a public repo, so pull requests can contain hostile code.
+# - Use `pull_request`, never `pull_request_target` or `workflow_run`: fork PRs
+#   then get a read-only token and no access to repository secrets.
+# - Do not add secrets, write permissions, or self-hosted runners here.
+# - Pin actions to full commit SHAs, since tags can be moved.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      # Dependency install scripts are not needed, so don't run them.
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+      - run: npx --no playwright install --with-deps chromium firefox webkit
+      - run: npm test
