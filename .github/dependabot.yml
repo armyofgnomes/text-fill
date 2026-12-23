@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # Keeps the commit SHAs pinned in .github/workflows up to date.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # Wait before adopting a release, so a compromised one can be caught first.
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ['*']

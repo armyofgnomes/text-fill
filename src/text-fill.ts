@@ -23,11 +23,15 @@ export class TextFill extends LitElement {
     `;
   }
 
-  override firstUpdated() {
+  override updated() {
     this._resizeText();
   }
 
   private _resizeText() {
+    // Blank text has no height, so the loop below would never finish
+    if (!this.text?.trim()) {
+      return;
+    }
     const height = this.offsetHeight;
     const width = this.offsetWidth;
     const area = height * width;
