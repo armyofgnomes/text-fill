@@ -30,5 +30,35 @@ suite('text-fill', () => {
 
     assert.equal(computedStyle.fontSize, '16px');
   });
+  test('resizing again when the text changes', async () => {
+    const parentNode = document.createElement('div');
+    parentNode.setAttribute('style', 'font-family: Arial; height: 100px; width: 200px;');
+    const el = await (fixture(html`<text-fill text="Hi"></text-fill>`, { parentNode })) as TextFill;
+    await el.updateComplete;
+    const resizedText = el.shadowRoot!.getElementById('resizedText')!;
+    const shortTextSize = resizedText.style.fontSize;
+
+    el.text = 'Lorem ipsum dolor sit amet, oratio consectetuer est cu. Ponderum mandamus theophrastus mel ex, sit ex mutat ocurreret.';
+    await el.updateComplete;
+    assert.equal(resizedText.style.fontSize, '16px');
+    assert.isAtMost(resizedText.offsetHeight, 100);
+
+    el.text = 'Hi';
+    await el.updateComplete;
+    assert.equal(resizedText.style.fontSize, shortTextSize);
+  });
+
+  test('empty text does not hang', async () => {
+    const parentNode = document.createElement('div');
+    parentNode.setAttribute('style', 'height: 100px; width: 200px;');
+    const el = await (fixture(html`<text-fill text="Hi"></text-fill>`, { parentNode })) as TextFill;
+
+    for (const text of ['', '   ']) {
+      el.text = text;
+      await el.updateComplete;
+    }
+    el.removeAttribute('text');
+    await el.updateComplete;
+  });
 
 });
